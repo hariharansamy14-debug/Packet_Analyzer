@@ -2,6 +2,9 @@
 
 A browser-based packet decoder for raw Ethernet frames. The server supports Ethernet, IPv4, TCP, UDP, and ICMP parsing and optionally stores analyzed packets in MySQL.
 
+## Deployed link
+http://lucky-pegasus-f94c46.netlify.app
+
 ## Run locally
 
 ```powershell
