@@ -57,7 +57,9 @@ function renderPacket(packet, bytes, id) {
   const network = packet.network;
   const transport = packet.transport;
   const protocol = network?.protocol || packet.ethernet?.protocol || 'Unknown';
-  packetSize.textContent = `${bytes} bytes / ${protocol} · saved #${id}`;
+  packetSize.textContent = id
+    ? `${bytes} bytes / ${protocol} · saved #${id}`
+    : `${bytes} bytes / ${protocol} · not saved`;
   results.className = 'layer-list';
   results.innerHTML = [
     layerMarkup('Ethernet · Layer 2', packet.ethernet, true),
@@ -84,7 +86,7 @@ async function analyze(event) {
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Unable to analyze packet.');
-    renderPacket(data.packet, data.bytes, data.id);
+    renderPacket(data.packet, data.bytes, data.saved ? data.id : null);
   } catch (requestError) {
     error.textContent = requestError.message;
     error.hidden = false;

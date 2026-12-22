@@ -5,6 +5,7 @@ const db = require('./config/db');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+let databaseReady = false;
 
 app.use(express.json({ limit: '256kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
@@ -44,19 +45,24 @@ app.post('/api/analyze', async (req, res) => {
         return res.status(400).json({ error: error.message });
     }
 
-    try {
-        const bytes = Buffer.byteLength(hex, 'hex');
+    const bytes = Buffer.byteLength(hex, 'hex');
+    if (databaseReady) {
+        try {
         const [result] = await db.execute(
             'INSERT INTO analyzed_packets (packet_hex, decoded_packet, packet_bytes) VALUES (?, ?, ?)',
             [hex, JSON.stringify(packet), bytes]
         );
-        return res.json({ id: result.insertId, packet, bytes });
-    } catch (error) {
-        console.error('Failed to store analyzed packet:', error.message);
-        return res.status(503).json({
-            error: 'Packet analysis succeeded, but saving failed. Check the database connection and try again.'
-        });
+            return res.json({ id: result.insertId, packet, bytes, saved: true });
+        } catch (error) {
+            console.error('Failed to store analyzed packet:', error.message);
+            databaseReady = false;
+        }
     }
+    return res.json({ packet, bytes, saved: false });
+});
+
+app.get('/api/health', (_req, res) => {
+    res.json({ status: 'ok', database: databaseReady ? 'connected' : 'optional-unavailable' });
 });
 
 app.use((req, res) => {
@@ -74,6 +80,7 @@ async function startServer() {
                 created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
             )
         `);
+        databaseReady = true;
         console.log('MySQL database connection established.');
     } catch (error) {
         console.error(`MySQL database connection failed: ${error.message}`);

@@ -10,6 +10,7 @@ const pool = mysql.createPool({
 	user: process.env.DB_USER || process.env.MYSQL_USER || 'root',
 	password: process.env.DB_PASSWORD || process.env.MYSQL_PASSWORD || '',
 	database: process.env.DB_NAME || process.env.MYSQL_DATABASE || 'packet_analyser',
+	connectTimeout: 5000,
 	waitForConnections: true,
 	connectionLimit: 10,
 	queueLimit: 0
